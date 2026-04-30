@@ -97,6 +97,7 @@ ESP32 ต้องส่งข้อความแบบ JSON ไปยัง W
 แนะนำให้ใช้ไลบรารี `ArduinoJson` สำหรับจัดการ JSON และ `WebSocketsServer` สำหรับสื่อสารแบบ Real-time
 
 ```cpp
+#include <WiFi.h>
 #include <ArduinoJson.h>
 #include <WebSocketsServer.h>
 
@@ -161,7 +162,28 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t * payload, size_t length
 void setup() {
   Serial.begin(115200);
   
-  // ... [โค้ดเชื่อมต่อ WiFi] ...
+  // เชื่อมต่อ WiFi
+  WiFi.begin("YOUR_WIFI_SSID", "YOUR_WIFI_PASSWORD");
+  Serial.print("Connecting to WiFi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nWiFi connected!");
+  
+  // --- ปริ้นต์ URL สำหรับนำไปคัดลอกใส่หน้า Settings ของเว็บ ---
+  String ip = WiFi.localIP().toString();
+  Serial.println("\n=========================================");
+  Serial.println("🎯 นำข้อความด้านล่างไปใช้งานในหน้าตั้งค่า (Settings):");
+  Serial.println("");
+  Serial.println("ESP32 WebSocket URL");
+  Serial.println("ws://" + ip + ":81/ws");
+  Serial.println("เช่น ws://" + ip + ":81/ws — สำหรับการเชื่อมต่อ real-time");
+  Serial.println("");
+  Serial.println("ESP32 HTTP URL");
+  Serial.println("http://" + ip + ":80");
+  Serial.println("เช่น http://" + ip + ":80 — fallback เมื่อ WebSocket ไม่สามารถใช้ได้");
+  Serial.println("=========================================\n");
   
   // เริ่มต้น WebSocket Server
   webSocket.begin();
